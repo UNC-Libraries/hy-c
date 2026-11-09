@@ -1,3 +1,7 @@
 en:
   blacklight:
     application_name: 'Blacklight'
+    advanced_search:
+      browse_values: 'Browse %{field} values'
+      apply_values: 'Apply selections'
+      sort_values: 'Sort'
