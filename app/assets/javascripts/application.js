@@ -13,8 +13,6 @@
 //
 // [hyc-override] not using activestorage
 // # require activestorage
-// Tom Select's UMD bundle must load before Hyrax's AMD loader.
-//= require tom-select/dist/js/tom-select.complete.min
 //= require turbolinks
 
 // Required by Blacklight
