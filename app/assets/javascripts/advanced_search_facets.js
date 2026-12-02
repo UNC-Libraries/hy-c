@@ -49,7 +49,16 @@ $(document).on('submit', '#blacklight-modal .advanced-facet-picker-form', functi
   }
   let url = new URL(this.action, window.location.href);
   url.searchParams.set('advanced_facet_picker', '1');
-  url.searchParams.set('facet.page', submitter.value);
-  url.searchParams.set('facet.sort', this.elements['facet.sort'].value);
+  let page = '1';
+  let sort = this.elements['facet.sort'] && this.elements['facet.sort'].value;
+  if (submitter.name === 'facet.page') {
+    page = submitter.value;
+  } else if (submitter.name === 'facet.sort') {
+    sort = submitter.value;
+  }
+  url.searchParams.set('facet.page', page);
+  if (sort) {
+    url.searchParams.set('facet.sort', sort);
+  }
   $.ajax({ url: url.toString() }).fail(Blacklight.modal.onFailure).done(Blacklight.modal.receiveAjax);
 });

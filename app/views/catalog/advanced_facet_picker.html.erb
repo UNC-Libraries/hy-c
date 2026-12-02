@@ -4,12 +4,33 @@
 <% other_params['f_inclusive']&.delete(@facet.key) %>
 <%= render Blacklight::System::ModalComponent.new do |component| %>
   <% component.with_title { facet_field_label(@facet.key) } %>
+  <% pagination = capture do %>
+    <div class="prev_next_links btn-group">
+      <%= button_tag t('views.pagination.previous'), type: 'submit', name: 'facet.page', value: @pagination.prev_page, disabled: @pagination.first_page?, class: 'btn btn-link' %>
+      <%= button_tag t('views.pagination.next'), type: 'submit', name: 'facet.page', value: @pagination.next_page, disabled: @pagination.last_page? || @pagination.current_page >= CatalogController::MAX_FACET_PAGE, class: 'btn btn-link' %>
+    </div>
+
+    <div class="sort-options btn-group">
+      <% if @pagination.sort == 'index' %>
+        <span class="active az btn btn-outline-secondary"><%= t('blacklight.search.facets.sort.index') %></span>
+        <%= button_tag t('blacklight.search.facets.sort.count'), type: 'submit', name: 'facet.sort', value: 'count', class: 'sort_change numeric btn btn-outline-secondary' %>
+      <% elsif @pagination.sort == 'count' %>
+        <%= button_tag t('blacklight.search.facets.sort.index'), type: 'submit', name: 'facet.sort', value: 'index', class: 'sort_change az btn btn-outline-secondary' %>
+        <span class="active numeric btn btn-outline-secondary"><%= t('blacklight.search.facets.sort.count') %></span>
+      <% end %>
+    </div>
+  <% end %>
+
   <%= form_tag search_facet_path(id: @facet.key), method: :get, class: 'advanced-facet-picker-form', data: { facet_field: @facet.key } do %>
     <%= hidden_field_tag :advanced_facet_picker, '1' %>
+    <%= hidden_field_tag :'facet.sort', @pagination.sort %>
     <%= render_hash_as_hidden_fields(other_params) %>
     <% (selected - items.map(&:value)).each do |value| %>
       <%= hidden_field_tag "f_inclusive[#{@facet.key}][]", value %>
     <% end %>
+    <div class="facet-pagination top row justify-content-between">
+      <%= pagination %>
+    </div>
     <ul class="facet-values list-unstyled">
       <% items.each_with_index do |presenter, index| %>
         <% id = "picker_#{@facet.key}_#{index}" %>
@@ -19,11 +40,8 @@
         </li>
       <% end %>
     </ul>
-    <div class="facet-pagination">
-      <%= button_tag t('views.pagination.previous'), type: 'submit', name: 'facet.page', value: @pagination.prev_page, disabled: @pagination.first_page?, class: 'btn btn-link' %>
-      <%= button_tag t('views.pagination.next'), type: 'submit', name: 'facet.page', value: @pagination.next_page, disabled: @pagination.last_page? || @pagination.current_page >= CatalogController::MAX_FACET_PAGE, class: 'btn btn-link' %>
-      <%= select_tag 'facet.sort', options_for_select([[t('blacklight.search.facets.sort.count'), 'count'], [t('blacklight.search.facets.sort.index'), 'index']], @pagination.sort), aria: { label: t('blacklight.search.facets.sort.index') } %>
-      <%= button_tag t('blacklight.advanced_search.sort_values'), type: 'submit', name: 'facet.page', value: 1, class: 'btn btn-link' %>
+    <div class="facet-pagination bottom row justify-content-between">
+      <%= pagination %>
     </div>
     <%= button_tag t('blacklight.advanced_search.apply_values'), type: 'submit', name: 'advanced_facet_apply', value: '1', class: 'btn btn-primary advanced-facet-apply' %>
   <% end %>
