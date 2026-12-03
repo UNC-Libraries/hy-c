@@ -30,9 +30,6 @@
     <% (selected - items.map(&:value)).each do |value| %>
       <%= hidden_field_tag "f_inclusive[#{@facet.key}][]", value %>
     <% end %>
-    <div class="facet-pagination top row justify-content-between">
-      <%= pagination %>
-    </div>
     <ul class="facet-values list-unstyled">
       <% items.each_with_index do |presenter, index| %>
         <% id = "picker_#{@facet.key}_#{index}" %>
@@ -45,6 +42,6 @@
     <div class="facet-pagination bottom row justify-content-between">
       <%= pagination %>
     </div>
-    <%= button_tag t('blacklight.advanced_search.apply_values'), type: 'submit', name: 'advanced_facet_apply', value: '1', class: 'btn btn-primary advanced-facet-apply' %>
+    <%= button_tag t('blacklight.advanced_search.apply_values'), type: 'submit', name: 'advanced_facet_apply', value: '1', class: 'btn btn-primary advanced-facet-apply', data: { dismiss: 'modal', 'bs-dismiss': 'modal' } %>
   <% end %>
 <% end %>

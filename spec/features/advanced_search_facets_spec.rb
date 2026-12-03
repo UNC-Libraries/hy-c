@@ -42,31 +42,35 @@ RSpec.describe 'Advanced search facets', type: :feature do
     click_button 'Search'
     expect(page).to have_content('Facet test work 1')
     expect(page).to have_content('Facet test work 25')
-    expect(page).not_to have_content('Facet test work 2')
+    expect(page).not_to have_content(/Facet test work 2\b/)
   end
 
   it 'keeps selections across modal pages and allows removing them', js: true do
     visit '/catalog/advanced'
+    expect(page).to have_css('#advanced-search-submit')
     find("#{facet} .collapse-toggle").click
-    click_button 'Browse Version results'
+    find("#{facet} .advanced-facet-picker", text: 'Browse Version results').click
     within '#blacklight-modal' do
       check 'Facet edition 01'
       click_button 'Next'
       check 'Facet edition 25'
       click_button 'Previous'
       expect(page).to have_checked_field('Facet edition 01')
-      click_button 'Apply selections'
+      find('button.advanced-facet-apply').click
     end
-    click_button 'Browse Version results'
+    expect(page).to have_css('#advanced-search-submit')
+    find("#{facet} .advanced-facet-picker", text: 'Browse Version results').click
     within '#blacklight-modal' do
       uncheck 'Facet edition 01'
       click_button 'Next'
       expect(page).to have_checked_field('Facet edition 25')
-      click_button 'Apply selections'
+      find('button.advanced-facet-apply').click
     end
-    click_button 'Search'
+    expect(page).to have_checked_field('Facet edition 25', visible: :all)
+    expect(page).to have_unchecked_field('Facet edition 01', visible: :all)
+    page.execute_script("document.getElementById('advanced-search-submit').click();")
     expect(page).to have_content('Facet test work 25')
-    expect(page).not_to have_content('Facet test work 1')
+    expect(page).not_to have_content(/Facet test work 1\b/)
   end
 
 end

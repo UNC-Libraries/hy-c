@@ -46,13 +46,32 @@ $(document).on('change', '#blacklight-modal .advanced-facet-picker-form input[ty
 });
 
 $(document).on('submit', '#blacklight-modal .advanced-facet-picker-form', function(event) {
-  event.preventDefault();
-  let submitter = event.originalEvent.submitter;
-  if (!submitter) return;
-  if (submitter.name === 'advanced_facet_apply') {
-    $('#blacklight-modal').modal('hide');
+  // Identify the button that submitted the form so pagination/sorting can be handled via XHR, while applying selections follows the normal form path.
+  let submitter = event.submitter || (event.originalEvent && event.originalEvent.submitter);
+
+  if (!submitter) {
+    // Let normal form submission proceed when the submitter is unavailable.
     return;
   }
+
+  if (submitter.name === 'advanced_facet_apply') {
+    // Force a full-page navigation back to advanced search so JS drivers don't
+    // remain in modal context after applying selections.
+    event.preventDefault();
+    let url = new URL(this.action, window.location.href);
+    let formData = new FormData(this);
+    formData.forEach(function(value, name) {
+      if (name === 'advanced_facet_apply') {
+        return;
+      }
+      url.searchParams.append(name, value);
+    });
+    url.searchParams.set('advanced_facet_apply', submitter.value || '1');
+    window.location.assign(url.toString());
+    return;
+  }
+
+  event.preventDefault();
   let url = new URL(this.action, window.location.href);
   url.searchParams.set('advanced_facet_picker', '1');
   let page = '1';
