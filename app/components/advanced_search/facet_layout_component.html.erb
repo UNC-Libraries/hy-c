@@ -7,14 +7,12 @@
   <div id="<%= @facet_field.html_id %>" role="region" aria-labelledby="<%= @facet_field.html_id %>-header" class="panel-collapse facet-content collapse <%= 'show' unless @facet_field.collapsed? %>">
     <div class="card-body">
       <%= body %>
-      <% if @facet_field.modal_path %>
-        <div class="more_facets">
-          <%= button_tag t('blacklight.advanced_search.browse_values', field: @facet_field.label),
-                type: 'submit', name: 'advanced_facet_picker', value: '1',
-                formaction: helpers.search_facet_path(id: @facet_field.key), formmethod: 'get',
-                class: 'btn btn-link advanced-facet-picker', data: { facet_field: @facet_field.key } %>
-        </div>
-      <% end %>
+      <div class="more_facets">
+        <%= button_tag t('blacklight.advanced_search.browse_values', field: @facet_field.label),
+              type: 'submit', name: 'advanced_facet_picker', value: '1',
+              formaction: helpers.search_facet_path(id: @facet_field.key), formmethod: 'get',
+              class: 'btn btn-link advanced-facet-picker', data: { facet_field: @facet_field.key } %>
+      </div>
     </div>
   </div>
 </div>
