@@ -20,7 +20,6 @@
 * Updated deposit/edit form with combined files and metadata tabs
 * Import scripts for new ProQuest deposits
 * Merges old and new analytics data from Google Analytics
-* Advanced searches are limited to five facet fields and five selected values per field.
 
 ##### Sage or Proquest ingest rake task
 The preferred way to perform sage and proquest ingests is via the "Ingest from FTP" action in the dashboard. However, they can still be executed from the commandline as follows:
