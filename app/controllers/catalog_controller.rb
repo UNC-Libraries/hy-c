@@ -86,29 +86,43 @@ class CatalogController < ApplicationController
     @total_unique_facets =  targeted_facet_list.include?(facet_field_name) ? facet_total_count(facet_field_name) : 0
   end
 
+  # Render the paginated facet picker used by advanced-search multi-selects.
+  # The JavaScript modal loads and refreshes this action via XHR, while the
+  # normal render provides a fallback when JavaScript is unavailable.
   def advanced_facet_picker
     @facet = blacklight_config.facet_fields[params[:id]]
+    # Only facets configured for the multi-select component may use this
+    # endpoint; reject ordinary or unknown facet fields.
     unless @facet && @facet.advanced_search_component == AdvancedSearch::MultiSelectFacetComponent
       raise ActionController::RoutingError, 'Not Found'
     end
 
+    # Applying the picker returns the selected values to the advanced-search
+    # form rather than rendering another picker page.
     if params[:advanced_facet_apply]
       return redirect_to search_action_path(picker_return_params.merge(action: 'advanced_search'))
     end
 
+    # Build a search state containing only picker pagination and sorting, then
+    # fetch the facet page displayed in the modal.
     picker_state = search_state_class.new(params.permit(:'facet.page', :'facet.sort', :'facet.prefix'), blacklight_config, self)
     service = search_service_class.new(config: blacklight_config, search_state: picker_state, **search_service_context)
     @response = service.facet_field_response(@facet.key)
     @display_facet = @response.aggregations[@facet.field]
     @presenter = (@facet.presenter || Blacklight::FacetFieldPresenter).new(@facet, @display_facet, view_context)
     @pagination = @presenter.paginator
+
+    # XHR requests receive only the modal contents; direct requests use the
+    # normal application layout as a JavaScript-disabled fallback.
     if request.xhr?
-      render :advanced_facet_picker, layout: false
+      render 'catalog/advanced_facet_picker', layout: false
     else
-      render :advanced_facet_picker
+      render 'catalog/advanced_facet_picker'
     end
   end
 
+  # Preserve the advanced-search parameters when navigating within the picker,
+  # while removing parameters that belong only to the picker request itself.
   def picker_return_params
     params.to_unsafe_h.except('controller', 'action', 'id', 'advanced_facet_picker',
                               'advanced_facet_apply', 'facet.page', 'facet.sort', 'facet.prefix')

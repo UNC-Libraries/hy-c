@@ -1,29 +1,35 @@
-$(document).on('click', '.advanced-facet-picker', function (event) {
+$(document).on('click', '.advanced-facet-picker', function(event) {
   event.preventDefault();
   let url = new URL(this.formAction, window.location.href);
   url.searchParams.set('advanced_facet_picker', '1');
   $.ajax({ url: url.toString() }).fail(Blacklight.modal.onFailure).done(Blacklight.modal.receiveAjax);
 });
 
-$(document).on('loaded.blacklight.blacklight-modal', '#blacklight-modal', function () {
+$(document).on('loaded.blacklight.blacklight-modal', '#blacklight-modal', function() {
   let picker = this.querySelector('.advanced-facet-picker-form');
-  if (!picker) return;
-  let list = Array.from(document.querySelectorAll('form.advanced .advanced-search-facet-values')).find(function (element) {
+  if (!picker) {
+    return;
+  }
+  let list = Array.from(document.querySelectorAll('form.advanced .advanced-search-facet-values')).find(function(element) {
     return element.dataset.facetField === picker.dataset.facetField;
   });
-  if (!list) return;
-  let selected = Array.from(list.querySelectorAll('input:checked')).map(function (input) { return input.value; });
+  if (!list) {
+    return;
+  }
+  let selected = Array.from(list.querySelectorAll('input:checked')).map(function(input) { return input.value; });
   picker.querySelectorAll('input[type=checkbox]').forEach(function (input) {
     input.checked = selected.includes(input.value);
   });
 });
 
-$(document).on('change', '#blacklight-modal .advanced-facet-picker-form input[type=checkbox]', function () {
+$(document).on('change', '#blacklight-modal .advanced-facet-picker-form input[type=checkbox]', function() {
   let picker = this.closest('.advanced-facet-picker-form');
   let list = Array.from(document.querySelectorAll('form.advanced .advanced-search-facet-values')).find(function (element) {
     return element.dataset.facetField === picker.dataset.facetField;
   });
-  if (!list) return;
+  if (!list) {
+    return;
+  }
   let control = Array.from(list.querySelectorAll('input[type=checkbox]')).find((input) => input.value === this.value);
   if (!control) {
     let item = document.createElement('li');
@@ -39,7 +45,7 @@ $(document).on('change', '#blacklight-modal .advanced-facet-picker-form input[ty
   control.checked = this.checked;
 });
 
-$(document).on('submit', '#blacklight-modal .advanced-facet-picker-form', function (event) {
+$(document).on('submit', '#blacklight-modal .advanced-facet-picker-form', function(event) {
   event.preventDefault();
   let submitter = event.originalEvent.submitter;
   if (!submitter) return;

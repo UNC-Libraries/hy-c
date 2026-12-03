@@ -6,8 +6,8 @@
   <% component.with_title { facet_field_label(@facet.key) } %>
   <% pagination = capture do %>
     <div class="prev_next_links btn-group">
-      <%= button_tag t('views.pagination.previous'), type: 'submit', name: 'facet.page', value: @pagination.prev_page, disabled: @pagination.first_page?, class: 'btn btn-link' %>
-      <%= button_tag t('views.pagination.next'), type: 'submit', name: 'facet.page', value: @pagination.next_page, disabled: @pagination.last_page? || @pagination.current_page >= CatalogController::MAX_FACET_PAGE, class: 'btn btn-link' %>
+      <%= button_tag t('views.pagination.previous').html_safe, type: 'submit', name: 'facet.page', value: @pagination.prev_page, disabled: @pagination.first_page?, class: 'btn btn-link' %>
+      <%= button_tag t('views.pagination.next').html_safe, type: 'submit', name: 'facet.page', value: @pagination.next_page, disabled: @pagination.last_page? || @pagination.current_page >= CatalogController::MAX_FACET_PAGE, class: 'btn btn-link' %>
     </div>
 
     <div class="sort-options btn-group">
@@ -24,7 +24,9 @@
   <%= form_tag search_facet_path(id: @facet.key), method: :get, class: 'advanced-facet-picker-form', data: { facet_field: @facet.key } do %>
     <%= hidden_field_tag :advanced_facet_picker, '1' %>
     <%= hidden_field_tag :'facet.sort', @pagination.sort %>
-    <%= render_hash_as_hidden_fields(other_params) %>
+    <%= render Blacklight::HiddenSearchStateComponent.new(params: other_params) %>
+    <%# Preserve selected values that are not on the current facet page. %>
+    <%# They are submitted as hidden fields so pagination does not discard them. %>
     <% (selected - items.map(&:value)).each do |value| %>
       <%= hidden_field_tag "f_inclusive[#{@facet.key}][]", value %>
     <% end %>
