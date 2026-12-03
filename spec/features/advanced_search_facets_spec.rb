@@ -29,7 +29,7 @@ RSpec.describe 'Advanced search facets', type: :feature do
     visit '/catalog/advanced'
     fill_in 'All Fields', with: 'Facet test'
     expect(page).to have_css("#{facet} input[type=checkbox]", maximum: 5, visible: :all)
-    click_button 'Browse Version values'
+    click_button 'Browse Version results'
     check 'Facet edition 01'
     click_button 'Next'
     check 'Facet edition 25'
@@ -48,7 +48,7 @@ RSpec.describe 'Advanced search facets', type: :feature do
   it 'keeps selections across modal pages and allows removing them', js: true do
     visit '/catalog/advanced'
     find("#{facet} .collapse-toggle").click
-    click_button 'Browse Version values'
+    click_button 'Browse Version results'
     within '#blacklight-modal' do
       check 'Facet edition 01'
       click_button 'Next'
@@ -57,7 +57,7 @@ RSpec.describe 'Advanced search facets', type: :feature do
       expect(page).to have_checked_field('Facet edition 01')
       click_button 'Apply selections'
     end
-    click_button 'Browse Version values'
+    click_button 'Browse Version results'
     within '#blacklight-modal' do
       uncheck 'Facet edition 01'
       click_button 'Next'
