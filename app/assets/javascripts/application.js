@@ -36,6 +36,7 @@
 //= require 'bootstrap-slider'
 //= require 'blacklight_range_limit'
 
+//= require advanced_search_facets
 // [hyc-override] almond seems to be needed here even though its specified in hyrax includes
 //= require almond
 // [hyc-override] Enable type ahead in advanced search

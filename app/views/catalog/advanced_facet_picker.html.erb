@@ -1,0 +1,47 @@
+<% selected = Array(params.dig(:f_inclusive, @facet.key)) %>
+<% items = @pagination.items.map { |item| (@facet.item_presenter || Blacklight::FacetItemPresenter).new(item, @facet, self, @facet.key, search_state) } %>
+<% other_params = picker_return_params.deep_dup %>
+<% other_params['f_inclusive']&.delete(@facet.key) %>
+<%= render Blacklight::System::ModalComponent.new do |component| %>
+  <% component.with_title { facet_field_label(@facet.key) } %>
+  <% pagination = capture do %>
+    <div class="prev_next_links btn-group">
+      <%= button_tag t('views.pagination.previous').html_safe, type: 'submit', name: 'facet.page', value: @pagination.prev_page, disabled: @pagination.first_page?, class: 'btn btn-link' %>
+      <%= button_tag t('views.pagination.next').html_safe, type: 'submit', name: 'facet.page', value: @pagination.next_page, disabled: @pagination.last_page? || @pagination.current_page >= CatalogController::MAX_FACET_PAGE, class: 'btn btn-link' %>
+    </div>
+
+    <div class="sort-options btn-group">
+      <% if @pagination.sort == 'index' %>
+        <span class="active az btn btn-outline-secondary"><%= t('blacklight.search.facets.sort.index') %></span>
+        <%= button_tag t('blacklight.search.facets.sort.count'), type: 'submit', name: 'facet.sort', value: 'count', class: 'sort_change numeric btn btn-outline-secondary' %>
+      <% elsif @pagination.sort == 'count' %>
+        <%= button_tag t('blacklight.search.facets.sort.index'), type: 'submit', name: 'facet.sort', value: 'index', class: 'sort_change az btn btn-outline-secondary' %>
+        <span class="active numeric btn btn-outline-secondary"><%= t('blacklight.search.facets.sort.count') %></span>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= form_tag search_facet_path(id: @facet.key), method: :get, class: 'advanced-facet-picker-form', data: { facet_field: @facet.key } do %>
+    <%= hidden_field_tag :advanced_facet_picker, '1' %>
+    <%= hidden_field_tag :'facet.sort', @pagination.sort %>
+    <%= render Blacklight::HiddenSearchStateComponent.new(params: other_params) %>
+    <%# Preserve selected values that are not on the current facet page. %>
+    <%# They are submitted as hidden fields so pagination does not discard them. %>
+    <% (selected - items.map(&:value)).each do |value| %>
+      <%= hidden_field_tag "f_inclusive[#{@facet.key}][]", value %>
+    <% end %>
+    <ul class="facet-values list-unstyled">
+      <% items.each_with_index do |presenter, index| %>
+        <% id = "picker_#{@facet.key}_#{index}" %>
+        <li>
+          <%= check_box_tag "f_inclusive[#{@facet.key}][]", presenter.value, selected.include?(presenter.value), id: id %>
+          <%= label_tag id do %><span class="facet-label"><%= strip_tags(presenter.label.to_s) %></span> (<%= number_with_delimiter(presenter.hits) %>)<% end %>
+        </li>
+      <% end %>
+    </ul>
+    <div class="facet-pagination bottom row justify-content-between">
+      <%= pagination %>
+    </div>
+    <%= button_tag t('blacklight.advanced_search.apply_values'), type: 'submit', name: 'advanced_facet_apply', value: '1', class: 'btn btn-primary advanced-facet-apply', data: { dismiss: 'modal', 'bs-dismiss': 'modal' } %>
+  <% end %>
+<% end %>

@@ -567,6 +567,18 @@ div.unc-modal {
   }
 }
 
+.facet-values {
+  label {
+    display: initial;
+  }
+
+  .facet-label {
+    padding-right: 0;
+    text-indent: 0;
+    padding-left: 0;
+  }
+}
+
 /* Fixes https://github.com/samvera/hyrax/blob/f14958e665535be2696dc1cdf9e205d6fc54e668/app/assets/stylesheets/hyrax/_card.scss#L5
 Resets it to the default Bootstrap card margins
  */
@@ -1347,6 +1359,10 @@ Hide it entirely until the issue is resolved upstreeam
 
 .work-reports .nav-pills .nav-link.active {
   color: white;
+}
+
+.facet-pagination .sort-options {
+  padding-right: 12px
 }
 
 // Fix from https://github.com/samvera/hyrax/blob/hyrax-v5.0.1/app/assets/stylesheets/hyrax/_file_upload.scss#L40
